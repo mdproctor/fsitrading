@@ -5,7 +5,7 @@ import io.casehub.api.spi.routing.RoutingSignalProvider;
 import io.casehub.agency.summarisation.EventStreamBus;
 import io.casehub.agency.perception.narrative.DecisionNarrativePipeline;
 import io.casehub.agency.perception.narrative.DecisionSignal;
-import io.casehub.platform.agent.AgentProvider;
+import dev.langchain4j.model.chat.ChatModel;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Instance;
 import jakarta.enterprise.inject.Produces;
@@ -22,7 +22,7 @@ public class FsiTradingBeans {
     Instance<RoutingSignalProvider> signalProviders;
 
     @Inject
-    Instance<AgentProvider> agentProviderInstance;
+    Instance<ChatModel> chatModelInstance;
 
     @Produces
     @Singleton
@@ -40,8 +40,8 @@ public class FsiTradingBeans {
     @Produces
     @ApplicationScoped
     public DecisionNarrativePipeline decisionNarrativePipeline() {
-        if (agentProviderInstance.isResolvable()) {
-            return new DecisionNarrativePipeline(agentProviderInstance.get());
+        if (chatModelInstance.isResolvable()) {
+            return new DecisionNarrativePipeline(chatModelInstance.get());
         }
         return new DecisionNarrativePipeline(null);
     }
