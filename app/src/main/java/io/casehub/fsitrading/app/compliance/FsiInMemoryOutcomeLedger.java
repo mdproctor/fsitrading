@@ -40,6 +40,7 @@ public class FsiInMemoryOutcomeLedger implements OutcomeLedger {
         }
         long missedCount = missed.stream()
                 .filter(m -> matches(m.situationId(), situationId) && matches(m.tenancyId(), tenancyId))
+                .filter(m -> since == null || m.recordedAt() == null || !m.recordedAt().isBefore(since))
                 .count();
         return new OutcomeStatistics(situationId, tenancyId,
                 confirmed + noise + neutral, noise, confirmed, neutral,
@@ -56,6 +57,7 @@ public class FsiInMemoryOutcomeLedger implements OutcomeLedger {
         Map<String, Long> counts = new HashMap<>();
         for (var r : outcomes) {
             if (!matches(r.situationId(), situationId) || !matches(r.tenancyId(), tenancyId)) continue;
+            if (since != null && r.closedAt() != null && r.closedAt().isBefore(since)) continue;
             counts.merge(r.outcomeLabel(), 1L, Long::sum);
         }
         return counts;

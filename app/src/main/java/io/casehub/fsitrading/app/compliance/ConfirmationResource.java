@@ -7,6 +7,8 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @HandWrittenEndpoint("Confirmation callback — synchronous blocking requires custom lifecycle")
@@ -17,6 +19,14 @@ public class ConfirmationResource {
 
     @Inject
     FsiOperationConfirmationProvider confirmationProvider;
+
+    @GET
+    @Path("/pending")
+    public List<Map<String, String>> pending() {
+        return confirmationProvider.pendingConfirmations().keySet().stream()
+                .map(id -> Map.of("confirmationId", id.toString()))
+                .toList();
+    }
 
     @POST
     @Path("/{id}/approve")
