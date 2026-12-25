@@ -2,10 +2,13 @@ package io.casehub.fsitrading.app.compliance;
 
 import io.casehub.api.spi.routing.RequirementStatus;
 import io.casehub.api.spi.routing.TrustRoutingRequirement;
+import io.casehub.platform.api.confirmation.OperationConfirmationProvider;
+import io.casehub.ras.api.OutcomeLedger;
 import io.casehub.neocortex.memory.cbr.CbrRecordStore;
 import io.casehub.neocortex.memory.cbr.CbrScanRequest;
 import io.casehub.neocortex.memory.cbr.CbrScanResult;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import jakarta.enterprise.inject.Instance;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -21,22 +24,33 @@ class FsiComplianceServiceTest {
     private CbrRecordStore cbrCaseMemoryStore;
     private FsiComplianceService service;
 
+    @SuppressWarnings("unchecked")
     @BeforeEach
     void setUp() {
         cbrCaseMemoryStore = mock(CbrRecordStore.class);
         service = new FsiComplianceService();
         service.meterRegistry = new SimpleMeterRegistry();
         service.cbrCaseMemoryStore = cbrCaseMemoryStore;
+
+        Instance<OperationConfirmationProvider> confirmInstance = mock(Instance.class);
+        when(confirmInstance.isResolvable()).thenReturn(true);
+        when(confirmInstance.get()).thenReturn(mock(FsiOperationConfirmationProvider.class));
+        service.confirmationProvider = confirmInstance;
+
+        Instance<OutcomeLedger> ledgerInstance = mock(Instance.class);
+        when(ledgerInstance.isResolvable()).thenReturn(true);
+        service.outcomeLedger = ledgerInstance;
     }
 
     @Test
-    void evaluateAllReturnsFiveRequirements() {
+    void evaluateAllReturnsSevenRequirements() {
         List<TrustRoutingRequirement> requirements = service.evaluateAll();
 
-        assertThat(requirements).hasSize(5);
+        assertThat(requirements).hasSize(7);
         assertThat(requirements).extracting(TrustRoutingRequirement::requirementId)
             .containsExactlyInAnyOrder(
-                "MIFID2_ART17", "MIFID2_RTS6_MON", "MIFID2_RTS6_KILL",
+                "MIFID2_ART17", "MIFID2_ART17_CONFIRM", "MIFID2_RTS6_MON",
+                "MIFID2_RTS6_KILL", "MIFID2_RTS6_DETECT",
                 "DODD_FRANK_AUDIT", "MAR_SURVEILLANCE");
     }
 
@@ -71,6 +85,42 @@ class FsiComplianceServiceTest {
             .thenReturn(new CbrScanResult(List.of(), null));
         TrustRoutingRequirement mar = service.evaluateMarSurveillance();
         assertThat(mar.status()).isEqualTo(RequirementStatus.PARTIAL);
+    }
+
+    @Test
+    void art17ConfirmationClosedWhenProviderActive() {
+        TrustRoutingRequirement req = service.evaluateArt17Confirmation();
+        assertThat(req.requirementId()).isEqualTo("MIFID2_ART17_CONFIRM");
+        assertThat(req.status()).isEqualTo(RequirementStatus.CLOSED);
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test
+    void art17ConfirmationGapWhenNoProvider() {
+        Instance<OperationConfirmationProvider> emptyInstance = mock(Instance.class);
+        when(emptyInstance.isResolvable()).thenReturn(false);
+        service.confirmationProvider = emptyInstance;
+
+        TrustRoutingRequirement req = service.evaluateArt17Confirmation();
+        assertThat(req.status()).isEqualTo(RequirementStatus.GAP);
+    }
+
+    @Test
+    void rts6DetectionClosedWhenLedgerAvailable() {
+        TrustRoutingRequirement req = service.evaluateRts6Detection();
+        assertThat(req.requirementId()).isEqualTo("MIFID2_RTS6_DETECT");
+        assertThat(req.status()).isEqualTo(RequirementStatus.CLOSED);
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test
+    void rts6DetectionGapWhenNoLedger() {
+        Instance<OutcomeLedger> emptyInstance = mock(Instance.class);
+        when(emptyInstance.isResolvable()).thenReturn(false);
+        service.outcomeLedger = emptyInstance;
+
+        TrustRoutingRequirement req = service.evaluateRts6Detection();
+        assertThat(req.status()).isEqualTo(RequirementStatus.GAP);
     }
 
     @Test

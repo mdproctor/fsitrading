@@ -2,6 +2,8 @@ package io.casehub.fsitrading.app.compliance;
 
 import io.casehub.api.spi.routing.RequirementStatus;
 import io.casehub.api.spi.routing.TrustRoutingRequirement;
+import io.casehub.platform.api.confirmation.OperationConfirmationProvider;
+import io.casehub.ras.api.OutcomeLedger;
 import org.jboss.logging.Logger;
 import io.casehub.neocortex.memory.MemoryDomain;
 import io.casehub.neocortex.memory.cbr.CbrRecordStore;
@@ -9,6 +11,7 @@ import io.casehub.neocortex.memory.cbr.CbrScanRequest;
 import io.casehub.neocortex.memory.cbr.CbrScanResult;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 
 import java.util.ArrayList;
@@ -22,12 +25,16 @@ public class FsiComplianceService {
 
     @Inject MeterRegistry meterRegistry;
     @Inject CbrRecordStore cbrCaseMemoryStore;
+    @Inject Instance<OperationConfirmationProvider> confirmationProvider;
+    @Inject Instance<OutcomeLedger> outcomeLedger;
 
     public List<TrustRoutingRequirement> evaluateAll() {
         List<TrustRoutingRequirement> requirements = new ArrayList<>();
         requirements.add(evaluateMifidArt17());
+        requirements.add(evaluateArt17Confirmation());
         requirements.add(evaluateRts6Monitoring());
         requirements.add(evaluateRts6KillSwitch());
+        requirements.add(evaluateRts6Detection());
         requirements.add(evaluateDoddFrankAudit());
         requirements.add(evaluateMarSurveillance());
         return requirements;
@@ -99,6 +106,27 @@ public class FsiComplianceService {
             "MAR — market abuse surveillance",
             "CBR event sequence matching for pattern detection",
             status, List.of());
+    }
+
+    TrustRoutingRequirement evaluateArt17Confirmation() {
+        boolean active = confirmationProvider.isResolvable()
+                && confirmationProvider.get() instanceof FsiOperationConfirmationProvider;
+        return new TrustRoutingRequirement(
+            "MIFID2_ART17_CONFIRM",
+            "MiFID II Article 17 — human confirmation gate on trade execution",
+            "@RequiresConfirmation on OrderExecutionService.submit()",
+            active ? RequirementStatus.CLOSED : RequirementStatus.GAP,
+            List.of());
+    }
+
+    TrustRoutingRequirement evaluateRts6Detection() {
+        boolean active = outcomeLedger.isResolvable();
+        return new TrustRoutingRequirement(
+            "MIFID2_RTS6_DETECT",
+            "MiFID II RTS 6 — detection quality tracking active",
+            "OutcomeLedger recording case outcomes with classification",
+            active ? RequirementStatus.CLOSED : RequirementStatus.GAP,
+            List.of());
     }
 
     private static boolean classExists(String fqcn) {
