@@ -119,6 +119,19 @@
       <scope>runtime</scope>
     </dependency>
 
+    <!-- Confirmation gates — @RequiresConfirmation decorator generation + CDI wiring -->
+    <dependency>
+      <groupId>io.casehub</groupId>
+      <artifactId>casehub-platform-confirmation</artifactId>
+      <version>${casehub.version}</version>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.casehub</groupId>
+      <artifactId>casehub-platform-confirmation-core</artifactId>
+      <version>${casehub.version}</version>
+    </dependency>
+
     <!-- RAS API — SituationDefinitionProvider, GanglionDescriptor, ActiveSituation -->
     <dependency>
       <groupId>io.casehub</groupId>
@@ -428,6 +441,16 @@
               <groupId>io.casehub</groupId>
               <artifactId>casehub-platform-graphql-generator</artifactId>
               <version>${casehub.version}</version>
+            </path>
+            <path>
+              <groupId>io.casehub</groupId>
+              <artifactId>casehub-platform-confirmation-generator</artifactId>
+              <version>${casehub.version}</version>
+            </path>
+            <path>
+              <groupId>io.casehub</groupId>
+              <artifactId>casehub-fsitrading-api</artifactId>
+              <version>${project.version}</version>
             </path>
           </annotationProcessorPaths>
           <compilerArgs>
