@@ -8,7 +8,7 @@
 
 ## Overview
 
-Five sequenced epics, each with clear gates. Epics 1-2 are prerequisites — the build must pass and compliance gates must exist before any other work proceeds. Epics 3-4 are parallel-safe. Epic 5 depends on epics 2-3.
+Six sequenced epics, each with clear gates. Epics 1-2 are prerequisites — the build must pass and compliance gates must exist before any other work proceeds. Epics 3-4 are parallel-safe. Epic 5 depends on epics 2-3. Epic 6 depends on epics 1 and 4.
 
 ```
 Epic 1 (Build Health)
@@ -16,6 +16,7 @@ Epic 1 (Build Health)
        └→ Epic 5 (Multi-Party Auth)
   └→ Epic 3 (RAS CEP) ─→ Epic 5
   └→ Epic 4 (Ops Excellence)
+       └→ Epic 6 (Voice-Activated Trading)
 ```
 
 ---
@@ -158,6 +159,40 @@ Large trades require quorum approval. Risk policies resolve correctly when globa
 
 ---
 
+## Epic 6: Voice-Activated Trading (STT/TTS + Reflex + IntentNormaliser)
+
+**Scale:** L | **Complexity:** Med | **Depends on:** Epics 1, 4 (playbook viewer) | **Blocks:** nothing
+
+Voice-to-orchestration chain for overnight home traders. Reflex actions trigger YAML playbooks via voice or text commands.
+
+### Checklist
+
+- [ ] Adopt avatar speech pipeline for voice I/O:
+  - WebSocket STT/TTS integration
+  - Endpoint detection for natural conversation
+  - Connect to Trading Desk / Ops Centre as voice channel
+- [ ] Register trading intents with IntentNormaliser:
+  - Playbook trigger intents: "flash crash response", "regime shift", "risk escalation", etc.
+  - Routine operation intents: "approve the pending order", "show AAPL positions", "halt trading"
+  - Per-trader calibration: learn phrasing patterns per principal
+- [ ] Implement `ReflexEvaluator` for trading command dispatch:
+  - Playbook triggers: reflex fires the named playbook's YAML step sequence
+  - Routine operations: reflex executes directly (approve, query, status)
+  - High-risk operations: reflex routes through `@RequiresConfirmation` before execution
+- [ ] Wire reflex → playbook chain:
+  - Reflex action resolves to `casehub:step-file` dispatch for playbook execution
+  - Playbook context populated from voice command parameters + current market state
+  - Playbook outcomes fed back to CBR as normal
+- [ ] Voice briefing on incident detection:
+  - SLA breach alert triggers voice summary: severity, affected instruments, exposed positions, recommended action
+  - Trader responds verbally to approve, modify, or escalate
+
+### Gate
+
+Trader can trigger flash-crash-response playbook by voice command. Routine approvals (approve pending order) work via reflex without UI. Voice briefing delivered on incident detection.
+
+---
+
 ## Parked Items (Not in Roadmap)
 
 | Item | Unpark Criteria | Why Parked |
@@ -165,7 +200,6 @@ Large trades require quorum approval. Risk policies resolve correctly when globa
 | PatternModel for existing orchestration | New multi-agent coordination pattern needed beyond current deliberation | Working Java orchestration — rewriting for style is churn |
 | CBR TimeSeries/DiscreteSequence features | Feature schema design research complete — how to represent OHLCV as TimeSeries fields | Needs research on schema design before implementation |
 | MindMap / Knowledge Graph | LLM agents need to reason about instrument relationships | No LLM agent currently queries relationships dynamically |
-| IntentNormaliser | Conversational trading interface built (Slack bot, chat widget, voice) | No conversational interface exists |
 | ACL for position/strategy permissions | Multi-user trading access with role-based data scoping | Single-user system currently |
 | Service Connections for broker APIs | Real broker API integration begins (not synthetic data) | All market data is synthetic |
 | Graph editor for case flow visualization | Case flow complexity increases beyond simple state machines | Current playbooks are readable as YAML |
