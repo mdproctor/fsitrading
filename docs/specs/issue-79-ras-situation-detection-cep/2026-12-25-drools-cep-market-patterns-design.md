@@ -37,7 +37,8 @@ public sealed interface MarketFact permits PriceTick, SpreadSnapshot, VolumeRead
 }
 
 public record PriceTick(String instrument, String sector, double price, double volume,
-                        double averageVolume, Instant timestamp) implements MarketFact {}
+                        double averageVolume, String marketPhase,
+                        Instant timestamp) implements MarketFact {}
 
 public record SpreadSnapshot(String instrument, double bid, double ask, double spread,
                               Instant timestamp) implements MarketFact {}
