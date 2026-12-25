@@ -110,6 +110,15 @@
       <scope>runtime</scope>
     </dependency>
 
+    <!-- Agent router — provides @DefaultBean ChatModel producer (RoutingChatModel
+         wrapped in TimeoutChatModel). Displaces the old DefaultLlmProviderProducer. -->
+    <dependency>
+      <groupId>io.casehub</groupId>
+      <artifactId>casehub-platform-agent-router</artifactId>
+      <version>${casehub.version}</version>
+      <scope>runtime</scope>
+    </dependency>
+
     <!-- RAS API — SituationDefinitionProvider, GanglionDescriptor, ActiveSituation -->
     <dependency>
       <groupId>io.casehub</groupId>

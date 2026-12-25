@@ -22,8 +22,6 @@ import org.jboss.logging.Logger;
 
 import java.time.Instant;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionStage;
-import java.util.function.Function;
 
 @ApplicationScoped
 public class MarketPulseConfiguration {
@@ -105,13 +103,13 @@ public class MarketPulseConfiguration {
 
 
     @Produces @Singleton @Named("regimeSummariser")
-    public FsiRegimeSummariser regimeSummariser(@Named("llmProvider") Function<String, CompletionStage<String>> llmProvider) {
-        return new FsiRegimeSummariser(llmProvider);
+    public FsiRegimeSummariser regimeSummariser(jakarta.enterprise.inject.Instance<dev.langchain4j.model.chat.ChatModel> chatModel) {
+        return new FsiRegimeSummariser(chatModel.isResolvable() ? chatModel.get() : null);
     }
 
     @Produces @Singleton @Named("narrativeSummariser")
-    public FsiNarrativeSummariser narrativeSummariser(@Named("llmProvider") Function<String, CompletionStage<String>> llmProvider) {
-        return new FsiNarrativeSummariser(llmProvider);
+    public FsiNarrativeSummariser narrativeSummariser(jakarta.enterprise.inject.Instance<dev.langchain4j.model.chat.ChatModel> chatModel) {
+        return new FsiNarrativeSummariser(chatModel.isResolvable() ? chatModel.get() : null);
     }
 
     @Produces @Singleton @Named("l3Runner")

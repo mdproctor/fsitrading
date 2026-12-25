@@ -1,6 +1,9 @@
 package io.casehub.fsitrading.app.pipeline;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.langchain4j.data.message.UserMessage;
+import dev.langchain4j.model.chat.ChatModel;
+import dev.langchain4j.model.chat.request.ChatRequest;
 import io.casehub.agency.summarisation.LevelEvent;
 import io.casehub.agency.summarisation.Summariser;
 import io.casehub.fsitrading.model.MarketRegime;
@@ -8,22 +11,20 @@ import io.casehub.fsitrading.model.RegimeAssessment;
 import io.casehub.fsitrading.model.TrendSummary;
 import org.jboss.logging.Logger;
 
-
 import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
-import java.util.function.Function;
 
 public class FsiRegimeSummariser implements Summariser<TrendSummary, RegimeAssessment> {
 
     private static final Logger log = Logger.getLogger(FsiRegimeSummariser.class);
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
-    private final Function<String, CompletionStage<String>> llmProvider;
+    private final ChatModel chatModel;
 
-    public FsiRegimeSummariser(Function<String, CompletionStage<String>> llmProvider) {
-        this.llmProvider = llmProvider;
+    public FsiRegimeSummariser(ChatModel chatModel) {
+        this.chatModel = chatModel;
     }
 
     @Override
@@ -31,17 +32,24 @@ public class FsiRegimeSummariser implements Summariser<TrendSummary, RegimeAsses
         if (batch.isEmpty()) {
             return CompletableFuture.completedFuture(List.of());
         }
+        if (chatModel == null) {
+            return CompletableFuture.completedFuture(List.of());
+        }
 
         var trends = batch.stream().map(LevelEvent::payload).toList();
         String instrument = trends.get(0).instrument();
         String prompt = buildPrompt(trends);
 
-        return llmProvider.apply(prompt)
-                .thenApply(response -> parseResponse(response, instrument))
-                .exceptionally(ex -> {
-                    log.warnf(ex, "LLM regime assessment failed for %s", instrument);
-                    return List.of();
-                });
+        try {
+            var request = ChatRequest.builder()
+                    .messages(UserMessage.from(prompt))
+                    .build();
+            var response = chatModel.chat(request).aiMessage().text();
+            return CompletableFuture.completedFuture(parseResponse(response, instrument));
+        } catch (Exception ex) {
+            log.warnf(ex, "LLM regime assessment failed for %s", instrument);
+            return CompletableFuture.completedFuture(List.of());
+        }
     }
 
     private String buildPrompt(List<TrendSummary> trends) {
