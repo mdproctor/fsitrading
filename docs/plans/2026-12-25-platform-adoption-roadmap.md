@@ -92,11 +92,11 @@ At least 3 DroolsGanglion rules detecting temporal patterns. At least 1 meta-sit
 
 ---
 
-## Epic 4: Operational Excellence (Notifications + UI)
+## Epic 4: Operational Excellence (Notifications + UI + Grid Layout)
 
 **Scale:** M | **Complexity:** Med | **Depends on:** Epic 1 | **Blocks:** nothing
 
-Guaranteed notification delivery and playbook visibility.
+Guaranteed notification delivery, playbook visibility, and trader-customisable dashboard layout.
 
 ### Checklist
 
@@ -109,6 +109,12 @@ Guaranteed notification delivery and playbook visibility.
   - Connect to playbook execution state via push protocol
   - Show step progression, deadline countdown, completion status
 - [ ] Wire `pages-step-wizard` for playbook configuration UI
+- [ ] Adopt grid layout for Trading Desk and Ops Centre content panes:
+  - Compose with existing `dockWorkbench` — grid owns the content area, dock owns the tool windows
+  - Enable the grid builder UI: drag-and-drop placement, resize handles, compaction
+  - Use `fixedWidth` for KPI ticker strips and status bars
+  - Persist layout per-user via `casehub-pages-layout-sqlite` (already a dependency)
+  - Traders rearrange P&L heatmap, market pulse, position table, strategy grid at runtime
 - [ ] Add InputGuardrailChatModel for trading LLM safety:
   - Reject prompts referencing unauthorized instruments
   - Validate instrument identifiers in LLM-generated parameters
@@ -119,7 +125,7 @@ Guaranteed notification delivery and playbook visibility.
 
 ### Gate
 
-SLA breach alerts have guaranteed delivery with delivery tracking. Playbook step progression visible in Ops Centre. LLM guardrails active on trading ChatModel chain.
+SLA breach alerts have guaranteed delivery with delivery tracking. Playbook step progression visible in Ops Centre. LLM guardrails active on trading ChatModel chain. Trading Desk content pane uses grid layout with builder UI — traders can rearrange panels at runtime.
 
 ---
 
