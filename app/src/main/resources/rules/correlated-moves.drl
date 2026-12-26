@@ -16,15 +16,20 @@ declare CepPriceTick
 end
 
 declare PriceDropFlag
+    @role(event)
+    @timestamp(detectedAt)
+    @expires(30m)
     instrument : String
     sector : String
     dropPct : double
+    detectedAt : long
 end
 
 rule "detect-price-drop-per-instrument"
     salience 10
 when
-    $current : CepPriceTick($inst : instrument, $sector : sector, $curPrice : price)
+    $current : CepPriceTick($inst : instrument, $sector : sector, $curPrice : price,
+                             $ts : timestamp)
     accumulate(CepPriceTick(instrument == $inst, $p : price) over window:time(30m);
                $high : max($p))
     eval(((Number) $high).doubleValue() > 0)
@@ -32,7 +37,7 @@ when
     not PriceDropFlag(instrument == $inst)
 then
     double highVal = ((Number) $high).doubleValue();
-    insert(new PriceDropFlag($inst, $sector, (highVal - $curPrice) / highVal));
+    insert(new PriceDropFlag($inst, $sector, (highVal - $curPrice) / highVal, $ts));
 end
 
 rule "correlated-moves-detected"
