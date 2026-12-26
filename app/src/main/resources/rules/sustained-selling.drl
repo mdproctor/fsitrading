@@ -1,0 +1,36 @@
+package io.casehub.fsitrading.cep;
+
+import io.casehub.fsitrading.app.cep.VolumeReading;
+import io.casehub.fsitrading.app.cep.FiredFlag;
+import io.casehub.ras.api.DetectionResult;
+import io.casehub.ras.api.DetectionSignal;
+import java.util.Map;
+import java.util.HashMap;
+
+declare VolumeReading
+    @role(event)
+    @timestamp(timestamp)
+    @expires(20m)
+end
+
+rule "sustained-selling-detected"
+when
+    accumulate(VolumeReading(ratio > 2.0) over window:time(15m);
+               $count : count(1);
+               $count >= 5)
+    not FiredFlag(ganglionId == "fsi-sustained-selling")
+then
+    Map<String, Object> evidence = new HashMap<>();
+    evidence.put("highVolumeReadings", $count);
+    channels["results"].send(new DetectionResult(
+        "fsi-sustained-selling", 0.85, DetectionSignal.DETECTED, evidence));
+    insert(new FiredFlag("fsi-sustained-selling", "all"));
+end
+
+rule "sustained-selling-flag-expiry"
+    timer(int: 15m)
+when
+    $flag : FiredFlag(ganglionId == "fsi-sustained-selling")
+then
+    delete($flag);
+end

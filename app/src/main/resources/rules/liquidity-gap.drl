@@ -1,0 +1,38 @@
+package io.casehub.fsitrading.cep;
+
+import io.casehub.fsitrading.app.cep.SpreadSnapshot;
+import io.casehub.fsitrading.app.cep.FiredFlag;
+import io.casehub.ras.api.DetectionResult;
+import io.casehub.ras.api.DetectionSignal;
+import java.util.Map;
+import java.util.HashMap;
+
+declare SpreadSnapshot
+    @role(event)
+    @timestamp(timestamp)
+    @expires(10m)
+end
+
+rule "liquidity-gap-detected"
+when
+    accumulate(SpreadSnapshot(spread > 1.0, $s : spread)
+                   over window:time(5m);
+               $min : min($s), $count : count($s);
+               $count >= 3)
+    not FiredFlag(ganglionId == "fsi-liquidity-gap")
+then
+    Map<String, Object> evidence = new HashMap<>();
+    evidence.put("minSpread", $min);
+    evidence.put("readingCount", $count);
+    channels["results"].send(new DetectionResult(
+        "fsi-liquidity-gap", 0.9, DetectionSignal.DETECTED, evidence));
+    insert(new FiredFlag("fsi-liquidity-gap", "all"));
+end
+
+rule "liquidity-gap-flag-expiry"
+    timer(int: 5m)
+when
+    $flag : FiredFlag(ganglionId == "fsi-liquidity-gap")
+then
+    delete($flag);
+end
