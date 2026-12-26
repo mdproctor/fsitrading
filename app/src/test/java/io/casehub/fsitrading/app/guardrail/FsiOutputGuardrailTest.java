@@ -13,7 +13,7 @@ class FsiOutputGuardrailTest {
 
     @BeforeEach
     void setUp() {
-        guardrail = new FsiOutputGuardrail(1000, 10.0);
+        guardrail = new FsiOutputGuardrail(1000);
     }
 
     @Test

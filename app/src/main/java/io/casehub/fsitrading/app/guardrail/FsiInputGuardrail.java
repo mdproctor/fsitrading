@@ -54,11 +54,16 @@ public class FsiInputGuardrail implements InputGuardrail {
                 && !COMMON_WORDS.contains(candidate);
     }
 
-    private static final Set<String> COMMON_WORDS = Set.of(
+    private static final Set<String> COMMON_WORDS = Set.copyOf(java.util.List.of(
             "THE", "AND", "FOR", "NOT", "BUT", "ALL", "ANY", "CAN",
             "HAS", "HER", "WAS", "ONE", "OUR", "OUT", "ARE", "HIS",
             "HOW", "ITS", "LET", "MAY", "NEW", "NOW", "OLD", "SEE",
             "WAY", "WHO", "DID", "GET", "HIM", "USE", "SAY", "SHE",
             "TWO", "BUY", "RUN", "SET", "TRY", "ASK", "OWN", "TOO",
-            "BIG", "TOP", "END", "PUT", "LOW", "HIGH", "SLA", "HTN");
+            "BIG", "TOP", "END", "PUT", "LOW", "HIGH", "SLA", "HTN",
+            "SELL", "LONG", "SHORT", "CALL", "HOLD", "STOP", "RISK",
+            "NEAR", "TERM", "TAKE", "LOSS", "DEAL",
+            "WHAT", "WHEN", "THEN", "THAT", "THIS", "WITH", "FROM",
+            "HAVE", "SOME", "WILL", "JUST", "BEEN", "THEY", "INTO",
+            "ALSO", "MUCH", "VERY", "LAST", "NEXT", "BEST"));
 }
