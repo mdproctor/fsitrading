@@ -109,8 +109,24 @@ const notifications: DockPanelConfig = {
   key: "notifications",
   label: "Notifications",
   icon: "bell",
-  defaultOpen: false,
+  defaultOpen: true,
   content: hostPanel("notification-inbox"),
+};
+
+const playbookViewer: DockPanelConfig = {
+  key: "playbook-viewer",
+  label: "Playbook",
+  icon: "timeline",
+  defaultOpen: true,
+  content: hostPanel("pages-step-viewer"),
+};
+
+const playbookConfig: DockPanelConfig = {
+  key: "playbook-config",
+  label: "Playbook Config",
+  icon: "settings",
+  defaultOpen: false,
+  content: hostPanel("pages-step-wizard"),
 };
 
 const similarIncidents: DockPanelConfig = {
@@ -226,11 +242,11 @@ export const opsCentrePage = page("Ops Centre",
     },
     right: {
       zones: 2,
-      panels: [approvals, workItemDetail, slaCountdown, responseChannel, similarIncidents, narrativeTimeline, routingRationale],
+      panels: [approvals, workItemDetail, slaCountdown, playbookViewer, responseChannel, similarIncidents, narrativeTimeline, routingRationale],
     },
     bottom: {
       zones: 2,
-      panels: [incidentTimeline, slaPolicy, approvalGate, notifications, compliance, audit, gdprErasure, orchestration, htnDiagram, conversationViewer],
+      panels: [incidentTimeline, slaPolicy, approvalGate, playbookConfig, notifications, compliance, audit, gdprErasure, orchestration, htnDiagram, conversationViewer],
     },
     statusBar: split("horizontal", [incidentCountBadge, slaStatusBadge]),
   }),

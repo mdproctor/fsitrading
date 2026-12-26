@@ -140,6 +140,14 @@ const preferences: DockPanelConfig = {
   content: hostPanel("preferences-editor"),
 };
 
+const notifications: DockPanelConfig = {
+  key: "notifications",
+  label: "Notifications",
+  icon: "bell",
+  defaultOpen: false,
+  content: hostPanel("notification-inbox"),
+};
+
 const routingRationale: DockPanelConfig = {
   key: "routing-rationale",
   label: "Routing Rationale",
@@ -205,7 +213,7 @@ export const tradingDeskPage = page("Trading Desk",
     },
     bottom: {
       zones: 1,
-      panels: [audit, preferences],
+      panels: [audit, preferences, notifications],
     },
     statusBar: regimeBadge,
   }),
