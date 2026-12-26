@@ -1,0 +1,40 @@
+package io.casehub.fsitrading.cep;
+
+import io.casehub.fsitrading.app.cep.CepPriceTick;
+import io.casehub.ras.api.DetectionResult;
+import io.casehub.ras.api.DetectionSignal;
+import java.util.Map;
+import java.util.HashMap;
+
+declare CepPriceTick
+    @role(event)
+    @timestamp(timestamp)
+    @expires(36h)
+end
+
+rule "overnight-gap-detected"
+when
+    $close : CepPriceTick(marketPhase == "CLOSE", $inst : instrument, $closePrice : price)
+    $open  : CepPriceTick(marketPhase == "OPEN", instrument == $inst,
+                           $openPrice : price, this after $close)
+    eval(Math.abs($openPrice - $closePrice) / $closePrice > 0.02)
+then
+    Map<String, Object> evidence = new HashMap<>();
+    evidence.put("instrument", $inst);
+    evidence.put("closePrice", $closePrice);
+    evidence.put("openPrice", $openPrice);
+    evidence.put("gapPct", Math.abs($openPrice - $closePrice) / $closePrice);
+    channels["results"].send(new DetectionResult(
+        "fsi-overnight-gap", 0.95, DetectionSignal.DETECTED, evidence));
+    delete($close);
+end
+
+rule "overnight-gap-no-gap"
+when
+    $close : CepPriceTick(marketPhase == "CLOSE", $inst : instrument, $closePrice : price)
+    $open  : CepPriceTick(marketPhase == "OPEN", instrument == $inst,
+                           $openPrice : price, this after $close)
+    eval(Math.abs($openPrice - $closePrice) / $closePrice <= 0.02)
+then
+    delete($close);
+end
