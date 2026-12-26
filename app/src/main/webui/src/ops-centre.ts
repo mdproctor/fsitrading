@@ -1,6 +1,6 @@
 import {
   page, dockWorkbench, hostPanel, split, dataTable,
-  metricGrid, metric, lookup,
+  metricGrid, metric, lookup, grid, at,
 } from "@casehubio/pages-ui";
 import { eventTimeline, badge } from "@casehubio/pages-ui/dist/dsl/builders.js";
 import { fetchSource, dataSetId } from "@casehubio/pages-data";
@@ -209,7 +209,17 @@ const datasets: DataSourceBinding[] = [
 export const opsCentrePage = page("Ops Centre",
   dockWorkbench({
     storageKey: "ops-centre",
-    centre: [incidentDashboard.content],
+    centre: [grid(12,
+      at(0, 0, 12, 5, split("vertical", [
+        metricGrid({ direction: "row" },
+          metric({ lookup: lookup("incident-severity"), subtype: "card" }),
+        ),
+        eventTimeline({
+          lookup: lookup("incidents"),
+          strategyKey: "chronological",
+        }),
+      ])),
+    )],
     left: {
       zones: 2,
       panels: [cases, strategies],

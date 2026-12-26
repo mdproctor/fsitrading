@@ -1,6 +1,6 @@
 import {
   page, dockWorkbench, dataTable, metric, metricGrid,
-  hostPanel, split, lookup,
+  hostPanel, split, lookup, grid, at,
 } from "@casehubio/pages-ui";
 import { heatmapChart, eventTimeline, badge } from "@casehubio/pages-ui/dist/dsl/builders.js";
 import { fetchSource, composite, dataSetId } from "@casehubio/pages-data";
@@ -191,7 +191,10 @@ const datasets: DataSourceBinding[] = [
 export const tradingDeskPage = page("Trading Desk",
   dockWorkbench({
     storageKey: "trading-desk",
-    centre: [positionOverview.content, pnlHeatmap.content],
+    centre: [grid(12,
+      at(0, 0, 7, 5, dataTable({ lookup: lookup("positions") })),
+      at(7, 0, 5, 5, heatmapChart({ lookup: lookup("heatmap") })),
+    )],
     left: {
       zones: 2,
       panels: [strategies, market, kpis],
