@@ -138,6 +138,13 @@
       <artifactId>casehub-ras-api</artifactId>
     </dependency>
 
+    <!-- RAS Drools CEP — DroolsGanglion for temporal market pattern detection -->
+    <dependency>
+      <groupId>io.casehub</groupId>
+      <artifactId>casehub-ras-drools</artifactId>
+      <version>${casehub.version}</version>
+    </dependency>
+
     <!-- Ops deployment — GoalLoader, GoalCompiler, SituationRecompiler -->
     <dependency>
       <groupId>io.casehub</groupId>
