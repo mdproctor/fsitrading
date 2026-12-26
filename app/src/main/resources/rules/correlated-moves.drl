@@ -1,0 +1,62 @@
+package io.casehub.fsitrading.cep;
+
+import io.casehub.fsitrading.app.cep.CepPriceTick;
+import io.casehub.fsitrading.app.cep.FiredFlag;
+import io.casehub.ras.api.DetectionResult;
+import io.casehub.ras.api.DetectionSignal;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.Set;
+import java.util.HashSet;
+
+declare CepPriceTick
+    @role(event)
+    @timestamp(timestamp)
+    @expires(35m)
+end
+
+declare PriceDropFlag
+    instrument : String
+    sector : String
+    dropPct : double
+end
+
+rule "detect-price-drop-per-instrument"
+    salience 10
+when
+    $current : CepPriceTick($inst : instrument, $sector : sector, $curPrice : price)
+    accumulate(CepPriceTick(instrument == $inst, $p : price) over window:time(30m);
+               $high : max($p))
+    eval(((Number) $high).doubleValue() > 0)
+    eval((((Number) $high).doubleValue() - $curPrice) / ((Number) $high).doubleValue() > 0.03)
+    not PriceDropFlag(instrument == $inst)
+then
+    double highVal = ((Number) $high).doubleValue();
+    insert(new PriceDropFlag($inst, $sector, (highVal - $curPrice) / highVal));
+end
+
+rule "correlated-moves-detected"
+when
+    $trigger : PriceDropFlag($sector : sector)
+    accumulate(PriceDropFlag(sector == $sector, $inst : instrument);
+               $instruments : collectSet($inst))
+    eval(((java.util.Set) $instruments).size() >= 3)
+    not FiredFlag(ganglionId == "fsi-correlated-moves", key == $sector)
+then
+    int count = ((java.util.Set) $instruments).size();
+    Map<String, Object> evidence = new HashMap<>();
+    evidence.put("sector", $sector);
+    evidence.put("instrumentCount", count);
+    evidence.put("instruments", $instruments.toString());
+    channels["results"].send(new DetectionResult(
+        "fsi-correlated-moves", 0.9, DetectionSignal.DETECTED, evidence));
+    insert(new FiredFlag("fsi-correlated-moves", $sector));
+end
+
+rule "correlated-moves-flag-expiry"
+    timer(int: 30m)
+when
+    $flag : FiredFlag(ganglionId == "fsi-correlated-moves")
+then
+    delete($flag);
+end
