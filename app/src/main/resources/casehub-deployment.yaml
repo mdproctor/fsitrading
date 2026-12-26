@@ -95,3 +95,13 @@ adaptations:
         nodeType: trust
         fields:
           threshold: 0.95
+
+  - name: reduce-position-on-liquidity-crisis
+    trigger:
+      situation: fsitrading.liquidity-crisis
+      minConfidence: 0.8
+    actions:
+      - type: scale
+        target: risk-agent
+        min: 2
+        max: 5

@@ -21,7 +21,14 @@ public class FsiDetectionOutcomeObserver implements CaseOutcomeObserver {
     private static final Set<String> RAS_SITUATIONS = Set.of(
             FsiTradingSituationDefinitionProvider.VOLATILITY_SPIKE,
             FsiTradingSituationDefinitionProvider.MARKET_ANOMALY,
-            FsiTradingSituationDefinitionProvider.ACTIVE_BREACH);
+            FsiTradingSituationDefinitionProvider.ACTIVE_BREACH,
+            FsiTradingSituationDefinitionProvider.FLASH_CRASH,
+            FsiTradingSituationDefinitionProvider.LIQUIDITY_GAP,
+            FsiTradingSituationDefinitionProvider.SUSTAINED_SELLING,
+            FsiTradingSituationDefinitionProvider.CORRELATED_MOVES,
+            FsiTradingSituationDefinitionProvider.OVERNIGHT_GAP,
+            FsiTradingSituationDefinitionProvider.FLASH_CRASH_RISK_ESCALATION,
+            FsiTradingSituationDefinitionProvider.LIQUIDITY_CRISIS);
 
     private final OutcomeLedger outcomeLedger;
 

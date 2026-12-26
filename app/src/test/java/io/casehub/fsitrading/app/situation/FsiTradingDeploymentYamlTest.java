@@ -18,7 +18,7 @@ class FsiTradingDeploymentYamlTest {
         assertThat(goals.channels()).hasSize(3);
         assertThat(goals.caseTypes()).hasSize(2);
         assertThat(goals.trust()).hasSize(2);
-        assertThat(goals.adaptations()).hasSize(3);
+        assertThat(goals.adaptations()).hasSize(4);
     }
 
     @Test

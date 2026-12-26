@@ -38,18 +38,8 @@ public class FsiTradingDeploymentBootstrap {
     @Inject
     LifecycleManager lifecycleManager;
 
-    @Inject
-    FsiTradingSituationDefinitionProvider situationProvider;
-
     void onStart(@Observes StartupEvent ev) {
         var goals = goalLoader.load("casehub-deployment.yaml");
-
-        var clearanceWindows = situationProvider.registrations().stream()
-                .collect(Collectors.toMap(
-                        r -> r.definition().situationId(),
-                        r -> r.definition().correlationWindow() != null
-                                ? r.definition().correlationWindow()
-                                : Duration.ofMinutes(5)));
 
         String tenancyId = TenancyConstants.DEFAULT_TENANT_ID;
 
@@ -58,13 +48,13 @@ public class FsiTradingDeploymentBootstrap {
 
         if (result instanceof CompilationResult.SingleGraph single) {
             log.infof("fsitrading deployment started: tenancy=%s, nodes=%d, adaptations=%d",
-                    tenancyId, single.graph().nodes().size(), goals.adaptations().size());
+                      tenancyId, single.graph().nodes().size(), goals.adaptations().size());
         }
     }
 
     private CompilationResult compileGoals(DeploymentGoals goals) {
         List<DesiredNode> nodes = new ArrayList<>();
-        List<Dependency> deps = new ArrayList<>();
+        List<Dependency>  deps  = new ArrayList<>();
         compileEntries(goals.agents(), nodes, deps);
         compileEntries(goals.channels(), nodes, deps);
         compileEntries(goals.caseTypes(), nodes, deps);
@@ -90,9 +80,9 @@ public class FsiTradingDeploymentBootstrap {
     private void compilePoolEntries(List<GoalEntry<PoolNodeSpec>> entries,
                                     List<DesiredNode> nodes, List<Dependency> deps) {
         for (var entry : entries) {
-            var spec = entry.spec();
+            var spec   = entry.spec();
             var poolId = NodeId.of(spec.nodeId());
-            var appId = NodeId.of(spec.applicationId());
+            var appId  = NodeId.of(spec.applicationId());
             nodes.add(new DesiredNode(poolId, spec, HumanGating.NONE));
             deps.add(new Dependency(poolId, appId));
             for (String dep : entry.dependsOn()) {
