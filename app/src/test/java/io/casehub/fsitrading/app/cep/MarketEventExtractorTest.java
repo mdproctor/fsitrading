@@ -44,7 +44,7 @@ class MarketEventExtractorTest {
         assertThat(tick.volume()).isEqualTo(1000.0);
         assertThat(tick.averageVolume()).isEqualTo(500.0);
         assertThat(tick.marketPhase()).isEqualTo("OPEN");
-        assertThat(tick.timestamp()).isNotNull();
+        assertThat(tick.timestamp()).isGreaterThan(0);
     }
 
     @Test

@@ -30,8 +30,8 @@ public class MarketEventExtractor implements DroolsObjectExtractor {
         }
         try {
             JsonNode node = MAPPER.readTree(event.getData().toBytes());
-            Instant ts = event.getTime() != null
-                    ? event.getTime().toInstant() : Instant.now();
+            long ts = event.getTime() != null
+                      ? event.getTime().toInstant().toEpochMilli() : System.currentTimeMillis();
             return switch (event.getType()) {
                 case FsiTradingEventTypes.PRICE_TICK -> List.of(extractPriceTick(node, ts));
                 case FsiTradingEventTypes.SPREAD -> List.of(extractSpread(node, ts));
@@ -43,7 +43,7 @@ public class MarketEventExtractor implements DroolsObjectExtractor {
         }
     }
 
-    private CepPriceTick extractPriceTick(JsonNode node, Instant ts) {
+    private CepPriceTick extractPriceTick(JsonNode node, long ts) {
         return new CepPriceTick(
                 node.path("instrument").asText(),
                 node.path("sector").asText(null),
@@ -54,7 +54,7 @@ public class MarketEventExtractor implements DroolsObjectExtractor {
                 ts);
     }
 
-    private SpreadSnapshot extractSpread(JsonNode node, Instant ts) {
+    private SpreadSnapshot extractSpread(JsonNode node, long ts) {
         return new SpreadSnapshot(
                 node.path("instrument").asText(),
                 node.path("bid").asDouble(),
@@ -63,7 +63,7 @@ public class MarketEventExtractor implements DroolsObjectExtractor {
                 ts);
     }
 
-    private VolumeReading extractVolume(JsonNode node, Instant ts) {
+    private VolumeReading extractVolume(JsonNode node, long ts) {
         double vol = node.path("volume").asDouble();
         double avg = node.path("averageVolume").asDouble();
         return new VolumeReading(

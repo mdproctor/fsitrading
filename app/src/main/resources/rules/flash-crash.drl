@@ -1,0 +1,46 @@
+package io.casehub.fsitrading.cep;
+
+import io.casehub.fsitrading.app.cep.CepPriceTick;
+import io.casehub.fsitrading.app.cep.FiredFlag;
+import io.casehub.ras.api.DetectionResult;
+import io.casehub.ras.api.DetectionSignal;
+import java.util.Map;
+import java.util.HashMap;
+
+declare CepPriceTick
+    @role(event)
+    @timestamp(timestamp)
+    @expires(15m)
+end
+
+rule "flash-crash-detected"
+when
+    $current : CepPriceTick($inst : instrument, $curPrice : price,
+                             $vol : volume, $avgVol : averageVolume)
+    accumulate(CepPriceTick(instrument == $inst, $p : price)
+                   over window:time(10m);
+               $high : max($p), $count : count($p);
+               $count > 1)
+    eval(($high.doubleValue() - $curPrice) / $high.doubleValue() > 0.05)
+    eval($avgVol > 0 && $vol / $avgVol > 3.0)
+    not FiredFlag(ganglionId == "fsi-flash-crash", key == $inst)
+then
+    double highVal = $high.doubleValue();
+    Map<String, Object> evidence = new HashMap<>();
+    evidence.put("instrument", $inst);
+    evidence.put("windowHigh", highVal);
+    evidence.put("currentPrice", $curPrice);
+    evidence.put("dropPct", (highVal - $curPrice) / highVal);
+    evidence.put("volumeRatio", $vol / $avgVol);
+    channels["results"].send(new DetectionResult(
+        "fsi-flash-crash", 0.95, DetectionSignal.DETECTED, evidence));
+    insert(new FiredFlag("fsi-flash-crash", $inst));
+end
+
+rule "flash-crash-fired-flag-expiry"
+    timer(int: 10m)
+when
+    $flag : FiredFlag(ganglionId == "fsi-flash-crash")
+then
+    delete($flag);
+end
