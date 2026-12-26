@@ -19,3 +19,4 @@ proj
 
 # IntelliJ IDE
 *.iml
+.playwright-mcp/
