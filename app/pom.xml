@@ -1,7 +1,5 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+<?xml version='1.0' encoding='UTF-8'?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
@@ -33,7 +31,7 @@
             <groupId>io.casehub</groupId>
             <artifactId>casehub-neocortex-memory</artifactId>
             <version>${casehub.version}</version>
-            <scope>runtime</scope>
+            <scope>compile</scope>
         </dependency>
 
         <dependency>
@@ -57,16 +55,16 @@
             <scope>runtime</scope>
         </dependency>
 
-    <!-- FSI Trading domain model -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-fsitrading-api</artifactId>
       <version>${project.version}</version>
     </dependency>
 
-    <!-- ================================================================ -->
-    <!-- Quarkus core                                                      -->
-    <!-- ================================================================ -->
+    
+    
+    
     <dependency>
       <groupId>io.quarkus</groupId>
       <artifactId>quarkus-rest</artifactId>
@@ -96,13 +94,11 @@
       <artifactId>quarkus-scheduler</artifactId>
     </dependency>
 
-    <!-- ================================================================ -->
-    <!-- CaseHub Foundation                                               -->
-    <!-- ================================================================ -->
+    
+    
+    
 
-    <!-- MockPreferenceProvider @DefaultBean required at production augmentation time.
-         Must be runtime (not test) scope because quarkus:build validates CDI without
-         the test classpath. Scope rule: PLATFORM.md §casehub-platform-api. -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-platform</artifactId>
@@ -110,8 +106,7 @@
       <scope>runtime</scope>
     </dependency>
 
-    <!-- Agent router — provides @DefaultBean ChatModel producer (RoutingChatModel
-         wrapped in TimeoutChatModel). Displaces the old DefaultLlmProviderProducer. -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-platform-agent-router</artifactId>
@@ -119,7 +114,7 @@
       <scope>runtime</scope>
     </dependency>
 
-    <!-- Confirmation gates — @RequiresConfirmation decorator generation + CDI wiring -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-platform-confirmation</artifactId>
@@ -132,20 +127,20 @@
       <version>${casehub.version}</version>
     </dependency>
 
-    <!-- RAS API — SituationDefinitionProvider, GanglionDescriptor, ActiveSituation -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-ras-api</artifactId>
     </dependency>
 
-    <!-- RAS Drools CEP — DroolsGanglion for temporal market pattern detection -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-ras-drools</artifactId>
       <version>${casehub.version}</version>
     </dependency>
 
-    <!-- Ops deployment — GoalLoader, GoalCompiler, SituationRecompiler -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-ops-api</artifactId>
@@ -163,35 +158,34 @@
       </exclusions>
     </dependency>
 
-    <!-- Desired-state runtime — LifecycleManager, ReconciliationLoop -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-desiredstate</artifactId>
     </dependency>
 
-    <!-- JQEvaluator required by engine CDI beans -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-platform-expression</artifactId>
       <version>${casehub.version}</version>
     </dependency>
 
-    <!-- YAML-backed PreferenceProvider — displaces MockPreferenceProvider @DefaultBean
-         automatically when on the classpath. Reads casehub.platform.config.files. -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-platform-config</artifactId>
       <version>${casehub.version}</version>
     </dependency>
 
-    <!-- JPA-backed platform memory store — entities for the default persistence unit -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-neocortex-memory-jpa</artifactId>
       <version>${casehub.version}</version>
     </dependency>
 
-    <!-- Layer 5: adaptive case engine -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-engine</artifactId>
@@ -203,29 +197,27 @@
       <version>${casehub.version}</version>
     </dependency>
 
-    <!-- Layer 9: oversight gate — ActionGateWorkItemHandler + WorkItemLifecycleAdapter -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-engine-work-adapter</artifactId>
       <version>${casehub.version}</version>
     </dependency>
-    <!-- Transitive of work-adapter; has embedded jandex.idx — auto-discovered -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-engine-planning</artifactId>
       <version>${casehub.version}</version>
     </dependency>
 
-    <!-- Layer 6: trust-weighted routing + WorkerDecisionEntry per worker execution -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-engine-ledger</artifactId>
       <version>${casehub.version}</version>
     </dependency>
 
-    <!-- In-memory engine persistence SPIs (CaseInstanceRepository, EventLogRepository,
-         CaseMetaModelRepository) — activated at compile scope so the in-memory impls
-         are available at augmentation time without requiring PostgreSQL. -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-engine-persistence-memory</artifactId>
@@ -233,7 +225,7 @@
       <scope>compile</scope>
     </dependency>
 
-    <!-- Layer 4: tamper-evident ledger (Merkle chain, GDPR erasure) -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-ledger</artifactId>
@@ -243,74 +235,73 @@
       <artifactId>casehub-ledger-jpa-common</artifactId>
     </dependency>
 
-    <!-- Layer 2: human task lifecycle (WorkItem, SLA enforcement) -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-work</artifactId>
     </dependency>
 
-    <!-- Layer 3: typed agent communication (COMMAND/RESPONSE/DONE/DECLINE/FAILURE) -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-qhorus</artifactId>
     </dependency>
 
-    <!-- Worker framework -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-worker</artifactId>
       <version>${casehub.version}</version>
     </dependency>
 
-    <!-- Agentic orchestration patterns, conversation protocol, summarisation, AI routing.
-         blocks-core = types + logic only, no CDI producers (AgencyBeans). -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-agency-core</artifactId>
       <version>${casehub.version}</version>
     </dependency>
 
-    <!-- Work progress API (required by ConversationRenderer's RenderContext) -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-work-progress-api</artifactId>
       <version>${casehub.version}</version>
     </dependency>
 
-    <!-- Pages push: WebSocket EventBroadcaster, TopicRegistry -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-pages-push</artifactId>
       <version>${casehub.version}</version>
     </dependency>
 
-    <!-- Pages push runtime: CDI producers for EventBroadcaster, TopicRegistry, EventStore -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-pages-push-runtime</artifactId>
       <version>${casehub.version}</version>
     </dependency>
 
-    <!-- Pages layout persistence: SQLite-backed layout store for dock-workbench -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-pages-layout-sqlite</artifactId>
       <version>${casehub.version}</version>
     </dependency>
 
-    <!-- WebSocket endpoint for push -->
+    
     <dependency>
       <groupId>io.quarkus</groupId>
       <artifactId>quarkus-websockets-next</artifactId>
     </dependency>
 
-    <!-- Quinoa: web UI build integration -->
+    
     <dependency>
       <groupId>io.quarkiverse.quinoa</groupId>
       <artifactId>quarkus-quinoa</artifactId>
       <version>2.8.3</version>
     </dependency>
-    <!-- CaseHub npm packages (unpacked by maven-dependency-plugin) -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-pages-npm</artifactId>
@@ -322,16 +313,16 @@
       <version>${casehub.version}</version>
     </dependency>
 
-    <!-- YAML 1.2 factory — centralised ObjectMapper with boolean-word-as-string -->
+    
     <dependency>
       <groupId>io.casehub</groupId>
       <artifactId>casehub-platform-yaml-jackson</artifactId>
       <version>${casehub.version}</version>
     </dependency>
 
-    <!-- ================================================================ -->
-    <!-- Test                                                              -->
-    <!-- ================================================================ -->
+    
+    
+    
     <dependency>
       <groupId>org.drools</groupId>
       <artifactId>drools-wiring-dynamic</artifactId>

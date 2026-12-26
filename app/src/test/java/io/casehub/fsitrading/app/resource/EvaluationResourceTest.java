@@ -10,7 +10,7 @@ import io.casehub.fsitrading.model.InstrumentConsensus;
 import io.casehub.fsitrading.model.MarketSignal;
 import io.casehub.fsitrading.model.OrderSide;
 import io.casehub.fsitrading.model.RiskAssessment;
-import io.casehub.neocortex.memory.CaseMemoryStore;
+import io.casehub.memory.runtime.MemoryEmitterCore;
 import io.smallrye.mutiny.Uni;
 import jakarta.ws.rs.core.Response;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,7 +28,7 @@ class EvaluationResourceTest {
     private EvaluationResource resource;
     private ExecutionModel<ArenaContext> arenaModel;
     private ArenaRunRepository runRepository;
-    private CaseMemoryStore memoryStore;
+    private MemoryEmitterCore memoryEmitter;
 
     @SuppressWarnings("unchecked")
     @BeforeEach
@@ -36,11 +36,11 @@ class EvaluationResourceTest {
         resource = new EvaluationResource();
         arenaModel = mock(ExecutionModel.class);
         runRepository = mock(ArenaRunRepository.class);
-        memoryStore = mock(CaseMemoryStore.class);
+        memoryEmitter = mock(MemoryEmitterCore.class);
 
         resource.arenaModel = arenaModel;
         resource.runRepository = runRepository;
-        resource.memoryStore = memoryStore;
+        resource.memoryEmitter = memoryEmitter;
 
         ExecutionBackend<ArenaContext> backend = mock(ExecutionBackend.class);
         when(arenaModel.backend()).thenReturn(backend);

@@ -4,7 +4,7 @@ import io.casehub.agency.orchestration.execution.ExecutionModel;
 import io.casehub.fsitrading.app.arena.ArenaContext;
 import io.casehub.fsitrading.app.model.ArenaRunEntity;
 import io.casehub.fsitrading.model.MarketSignal;
-import io.casehub.neocortex.memory.CaseMemoryStore;
+import io.casehub.memory.runtime.MemoryEmitterCore;
 import io.casehub.neocortex.memory.MemoryDomain;
 import io.casehub.neocortex.memory.MemoryInput;
 import jakarta.inject.Inject;
@@ -39,7 +39,7 @@ public class EvaluationResource  {
     ArenaRunRepository runRepository;
 
     @Inject
-    CaseMemoryStore memoryStore;
+    MemoryEmitterCore memoryEmitter;
 
     @POST
     @Path("/trigger")
@@ -93,7 +93,11 @@ public class EvaluationResource  {
                     ctx.approvalOutcome() != null ? ctx.approvalOutcome().name() : null);
 
             runRepository.complete(run, toJson(result));
-            emitMemory(ctx);
+            try {
+                emitMemory(ctx);
+            } catch (SecurityException e) {
+                log.warnf(e, "Memory emission security error for arena run %s", ctx.runId());
+            }
 
             return Response.ok(result).build();
         } catch (Exception e) {
@@ -107,25 +111,21 @@ public class EvaluationResource  {
     }
 
     private void emitMemory(ArenaContext ctx) {
-        try {
-            var signal = ctx.marketSignal();
-            String text = String.format("Arena run for %s: %s at %s, consensus=%s, risk=%s",
-                    signal.instrument(), signal.eventType(), signal.price(),
-                    ctx.consensus() != null ? ctx.consensus().instruments().size() + " instruments" : "none",
-                    ctx.riskAssessment() != null ? ctx.riskAssessment().level() : "none");
+        var signal = ctx.marketSignal();
+        String text = String.format("Arena run for %s: %s at %s, consensus=%s, risk=%s",
+                signal.instrument(), signal.eventType(), signal.price(),
+                ctx.consensus() != null ? ctx.consensus().instruments().size() + " instruments" : "none",
+                ctx.riskAssessment() != null ? ctx.riskAssessment().level() : "none");
 
-            memoryStore.store(MemoryInput.of(
-                    "arena:" + signal.instrument(),
-                    new MemoryDomain("agent"),
-                    "fsitrading",
-                    text)
-                                         .withCaseId(ctx.runId().toString())
-                                         .withAttributes(Map.of("instrument", signal.instrument(),
-                            "eventType", signal.eventType(),
-                            "runId", ctx.runId().toString())));
-        } catch (Exception e) {
-            log.warnf(e, "Memory emission failed for arena run %s", ctx.runId());
-        }
+        memoryEmitter.emit(MemoryInput.of(
+                "arena:" + signal.instrument(),
+                new MemoryDomain("agent"),
+                "fsitrading",
+                text)
+                                     .withCaseId(ctx.runId().toString())
+                                     .withAttributes(Map.of("instrument", signal.instrument(),
+                        "eventType", signal.eventType(),
+                        "runId", ctx.runId().toString())));
     }
 
     private String toJson(ArenaResult result) {
